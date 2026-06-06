@@ -2,6 +2,23 @@
 
 A DSA-based plagiarism detection project that compares an original document with a submitted document and detects copied or modified content using string matching algorithms.
 
+DSA concepts used in this project:
+
+KMP Algorithm:
+I used the Knuth-Morris-Pratt algorithm to search for matching text patterns efficiently. Instead of checking the same characters again and again, KMP uses an LPS array to skip unnecessary comparisons.
+
+Rabin-Karp Algorithm:
+I used Rabin-Karp for string matching using hashing. It compares hash values of text patterns first, and then verifies actual matches. This helped me understand how hashing can improve text comparison.
+
+Hashing:
+Hashing is useful for comparing text patterns quickly. It is widely used in real-world systems where large amounts of data need to be compared.
+
+String Matching:
+The core idea of this project is based on string matching, which is used in search engines, plagiarism detection tools, spell checkers, DNA sequence matching, and text processing applications.
+
+Similarity Calculation:
+After detecting matched content, the project calculates the plagiarism percentage based on how much submitted text matches the original document.
+
 ## Features
 
 - Original and submitted document input
@@ -37,6 +54,7 @@ Highlighted Matched Content
         ↓
 Final Report
 ```
+```
 ## Folder Structure
 Plagiarism-Detector-String-Matching/
 │
@@ -50,7 +68,7 @@ Plagiarism-Detector-String-Matching/
 ├── README.md
 ├── requirements.txt
 └── .gitignore
-
+```
 ## How To Run
 Run Website Dashboard
 Open this file in browser:
@@ -98,4 +116,4 @@ python main.py
 - DSA project demonstration
 
 ## Author
-Created by: Your Name
+Sakshi Ramakabal Maurya B.Tech in Information Technology at K.j. Somaiya institute of technology
