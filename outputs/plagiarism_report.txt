@@ -1,0 +1,8 @@
+Plagiarism Detection Report
+===========================
+
+Plagiarism Percentage: 43.75%
+Plagiarism Level: Medium Plagiarism
+
+Matched Sentences:
+- Data structures are important in computer science

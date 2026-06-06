@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plagiarism Detector Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+  font-family: "Segoe UI", "Inter", "Poppins", Arial, sans-serif;
+  background: #f4f7fb;
+  color: #172033;
+}
+
+    header {
+      background: linear-gradient(135deg, #172033, #245f73);
+      color: white;
+      padding: 32px 7%;
+    }
+
+    header h1 {
+      font-size: 34px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #d7e9ef;
+      font-size: 16px;
+    }
+
+    .workflow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .workflow span {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    main {
+      padding: 28px 7%;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #dbe3ea;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(25, 40, 70, 0.08);
+    }
+
+    .panel h2 {
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: #172033;
+    }
+
+    textarea {
+  width: 100%;
+  min-height: 240px;
+  resize: vertical;
+  border: 1px solid #cad6df;
+  border-radius: 6px;
+  padding: 16px;
+  font-family: "Segoe UI", "Inter", "Poppins", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  outline: none;
+  background: #fbfdff;
+}
+    textarea:focus {
+      border-color: #2b7a8b;
+      box-shadow: 0 0 0 3px rgba(43, 122, 139, 0.15);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #172033;
+      color: white;
+    }
+
+    button:hover {
+      background: #245f73;
+    }
+
+    .secondary {
+      background: #e7edf2;
+      color: #172033;
+    }
+
+    .secondary:hover {
+      background: #d5e0e8;
+    }
+
+    .danger {
+      background: #b73535;
+    }
+
+    .danger:hover {
+      background: #982a2a;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .score-card {
+      text-align: center;
+    }
+
+    .score-circle {
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      margin: 16px auto;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(#2b7a8b 0deg, #e2e8ef 0deg);
+    }
+
+    .score-inner {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background: white;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    .level {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      background: #e7edf2;
+    }
+
+    .stats {
+      margin-top: 16px;
+      display: grid;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #e3e8ed;
+      padding-bottom: 8px;
+    }
+
+    .highlight-box {
+      line-height: 1.8;
+      font-size: 15px;
+      background: #fbfdff;
+      border: 1px solid #dbe3ea;
+      border-radius: 6px;
+      padding: 16px;
+      min-height: 220px;
+      white-space: pre-wrap;
+    }
+
+    mark.exact {
+      background: #ffd166;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    mark.paraphrase {
+      background: #b7e4f2;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .matches {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .match-item {
+      border-left: 4px solid #2b7a8b;
+      background: #f7fbfd;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .report {
+  width: 100%;
+  min-height: 260px;
+  border: 1px solid #cad6df;
+  border-radius: 6px;
+  padding: 16px;
+  background: #fbfdff;
+  font-family: "Segoe UI", "Inter", "Poppins", Arial, sans-serif;
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+    .full {
+      margin-top: 22px;
+    }
+
+    @media (max-width: 900px) {
+      .grid,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Plagiarism Detector Dashboard</h1>
+    
+    <div class="workflow">
+      <span>Input Documents</span>
+      <span>Text Preprocessing</span>
+      <span>String Matching</span>
+      <span>Similarity Calculation</span>
+      <span>Plagiarism Percentage</span>
+      <span>Highlighted Content</span>
+      <span>Final Report</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid">
+      <div class="panel">
+        <h2>Original Document</h2>
+        <textarea id="originalText" placeholder="Paste original document here..."></textarea>
+      </div>
+
+      <div class="panel">
+        <h2>Submitted Document</h2>
+        <textarea id="submittedText" placeholder="Paste submitted document here..."></textarea>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button onclick="loadDemo()">Create Sample Documents</button>
+      <button onclick="analyzePlagiarism()">Run String Matching</button>
+      <button class="secondary" onclick="downloadReport()">Download Report</button>
+      <button class="danger" onclick="resetAll()">Reset</button>
+    </div>
+
+    <section class="result-grid">
+      <div class="panel score-card">
+        <h2>Plagiarism Score</h2>
+        <div class="score-circle" id="scoreCircle">
+          <div class="score-inner" id="scoreText">0%</div>
+        </div>
+        <div class="level" id="levelText">Not analyzed</div>
+
+        <div class="stats">
+          <div class="stat">
+            <span>Total Sentences</span>
+            <strong id="totalSentences">0</strong>
+          </div>
+          <div class="stat">
+            <span>Exact Matches</span>
+            <strong id="exactMatches">0</strong>
+          </div>
+          <div class="stat">
+            <span>Paraphrase Hints</span>
+            <strong id="paraphraseMatches">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Highlighted Matched Content</h2>
+        <div class="highlight-box" id="highlightedText">
+          Run analysis to see copied and paraphrased content highlighted here.
+        </div>
+
+        <div class="matches" id="matchList"></div>
+      </div>
+    </section>
+
+    <section class="panel full">
+      <h2>Final Report</h2>
+      <div class="report" id="reportBox">Report will appear here after analysis.</div>
+    </section>
+  </main>
+
+  <script>
+    function cleanText(text) {
+      return text
+        .toLowerCase()
+        .replace(/[^\w\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function splitSentences(text) {
+      return text
+        .split(/[.!?]+/)
+        .map(sentence => sentence.trim())
+        .filter(sentence => sentence.length > 0);
+    }
+
+    function computeLPS(pattern) {
+      const lps = new Array(pattern.length).fill(0);
+      let length = 0;
+      let i = 1;
+
+      while (i < pattern.length) {
+        if (pattern[i] === pattern[length]) {
+          length++;
+          lps[i] = length;
+          i++;
+        } else {
+          if (length !== 0) {
+            length = lps[length - 1];
+          } else {
+            lps[i] = 0;
+            i++;
+          }
+        }
+      }
+
+      return lps;
+    }
+
+    function kmpSearch(text, pattern) {
+      const matches = [];
+
+      if (!pattern) return matches;
+
+      const lps = computeLPS(pattern);
+      let i = 0;
+      let j = 0;
+
+      while (i < text.length) {
+        if (text[i] === pattern[j]) {
+          i++;
+          j++;
+        }
+
+        if (j === pattern.length) {
+          matches.push(i - j);
+          j = lps[j - 1];
+        } else if (i < text.length && text[i] !== pattern[j]) {
+          if (j !== 0) {
+            j = lps[j - 1];
+          } else {
+            i++;
+          }
+        }
+      }
+
+      return matches;
+    }
+
+    function rabinKarpSearch(text, pattern) {
+      const matches = [];
+
+      if (!pattern || pattern.length > text.length) return matches;
+
+      const base = 256;
+      const prime = 101;
+
+      let patternHash = 0;
+      let textHash = 0;
+      let power = 1;
+
+      for (let i = 0; i < pattern.length - 1; i++) {
+        power = (power * base) % prime;
+      }
+
+      for (let i = 0; i < pattern.length; i++) {
+        patternHash = (base * patternHash + pattern.charCodeAt(i)) % prime;
+        textHash = (base * textHash + text.charCodeAt(i)) % prime;
+      }
+
+      for (let i = 0; i <= text.length - pattern.length; i++) {
+        if (patternHash === textHash) {
+          if (text.substring(i, i + pattern.length) === pattern) {
+            matches.push(i);
+          }
+        }
+
+        if (i < text.length - pattern.length) {
+          textHash =
+            (base * (textHash - text.charCodeAt(i) * power) +
+              text.charCodeAt(i + pattern.length)) %
+            prime;
+
+          if (textHash < 0) textHash += prime;
+        }
+      }
+
+      return matches;
+    }
+
+    function jaccardSimilarity(sentenceA, sentenceB) {
+      const wordsA = new Set(cleanText(sentenceA).split(" "));
+      const wordsB = new Set(cleanText(sentenceB).split(" "));
+
+      const intersection = [...wordsA].filter(word => wordsB.has(word)).length;
+      const union = new Set([...wordsA, ...wordsB]).size;
+
+      return union === 0 ? 0 : intersection / union;
+    }
+
+    function getLevel(percentage) {
+      if (percentage < 30) return "Low Plagiarism";
+      if (percentage < 60) return "Medium Plagiarism";
+      return "High Plagiarism";
+    }
+
+    function analyzePlagiarism() {
+      const originalText = document.getElementById("originalText").value;
+      const submittedText = document.getElementById("submittedText").value;
+
+      if (!originalText.trim() || !submittedText.trim()) {
+        alert("Please enter both original and submitted documents.");
+        return;
+      }
+
+      const cleanOriginal = cleanText(originalText);
+      const submittedSentences = splitSentences(submittedText);
+      const originalSentences = splitSentences(originalText);
+
+      const exactMatches = [];
+      const paraphraseHints = [];
+
+      submittedSentences.forEach(sentence => {
+        const cleanSentence = cleanText(sentence);
+
+        const kmpMatches = kmpSearch(cleanOriginal, cleanSentence);
+        const rabinMatches = rabinKarpSearch(cleanOriginal, cleanSentence);
+
+        if (kmpMatches.length > 0 || rabinMatches.length > 0) {
+          exactMatches.push(sentence);
+        } else {
+          let bestScore = 0;
+          let bestOriginal = "";
+
+          originalSentences.forEach(originalSentence => {
+            const score = jaccardSimilarity(sentence, originalSentence);
+
+            if (score > bestScore) {
+              bestScore = score;
+              bestOriginal = originalSentence;
+            }
+          });
+
+          if (bestScore >= 0.45) {
+            paraphraseHints.push({
+              submitted: sentence,
+              original: bestOriginal,
+              score: bestScore
+            });
+          }
+        }
+      });
+
+      let matchedWords = 0;
+
+      exactMatches.forEach(sentence => {
+        matchedWords += sentence.split(/\s+/).length;
+      });
+
+      paraphraseHints.forEach(item => {
+        matchedWords += item.submitted.split(/\s+/).length * 0.6;
+      });
+
+      const totalWords = submittedText.trim().split(/\s+/).length;
+      const percentage = totalWords === 0 ? 0 : Math.round((matchedWords / totalWords) * 100);
+      const level = getLevel(percentage);
+
+      updateScore(percentage, level);
+      showHighlights(submittedText, exactMatches, paraphraseHints);
+      showMatchList(exactMatches, paraphraseHints);
+      generateReport(submittedSentences, exactMatches, paraphraseHints, percentage, level);
+    }
+
+    function updateScore(percentage, level) {
+      const degrees = percentage * 3.6;
+
+      document.getElementById("scoreCircle").style.background =
+        `conic-gradient(#2b7a8b ${degrees}deg, #e2e8ef ${degrees}deg)`;
+
+      document.getElementById("scoreText").textContent = percentage + "%";
+      document.getElementById("levelText").textContent = level;
+    }
+
+    function showHighlights(submittedText, exactMatches, paraphraseHints) {
+      let highlighted = submittedText;
+
+      exactMatches.forEach(sentence => {
+        const escaped = escapeRegExp(sentence);
+        highlighted = highlighted.replace(
+          new RegExp(escaped, "g"),
+          `<mark class="exact">${sentence}</mark>`
+        );
+      });
+
+      paraphraseHints.forEach(item => {
+        const escaped = escapeRegExp(item.submitted);
+        highlighted = highlighted.replace(
+          new RegExp(escaped, "g"),
+          `<mark class="paraphrase">${item.submitted}</mark>`
+        );
+      });
+
+      document.getElementById("highlightedText").innerHTML = highlighted;
+    }
+
+    function showMatchList(exactMatches, paraphraseHints) {
+      const matchList = document.getElementById("matchList");
+
+      let html = "";
+
+      exactMatches.forEach(sentence => {
+        html += `
+          <div class="match-item">
+            <strong>Exact Match Found</strong><br>
+            ${sentence}
+          </div>
+        `;
+      });
+
+      paraphraseHints.forEach(item => {
+        html += `
+          <div class="match-item">
+            <strong>Possible Paraphrase Found</strong><br>
+            Submitted: ${item.submitted}<br>
+            Similar Original: ${item.original}<br>
+            Similarity: ${(item.score * 100).toFixed(2)}%
+          </div>
+        `;
+      });
+
+      if (!html) {
+        html = `<div class="match-item">No copied or paraphrased content detected.</div>`;
+      }
+
+      matchList.innerHTML = html;
+
+      document.getElementById("totalSentences").textContent =
+        splitSentences(document.getElementById("submittedText").value).length;
+
+      document.getElementById("exactMatches").textContent = exactMatches.length;
+      document.getElementById("paraphraseMatches").textContent = paraphraseHints.length;
+    }
+
+    function generateReport(submittedSentences, exactMatches, paraphraseHints, percentage, level) {
+  let report = "";
+
+  report += "PLAGIARISM DETECTION REPORT\n\n";
+
+  report += `Total Submitted Sentences: ${submittedSentences.length}\n`;
+  report += `Exact Matches: ${exactMatches.length}\n`;
+  report += `Paraphrase Hints: ${paraphraseHints.length}\n\n`;
+
+  report += `Plagiarism Percentage: ${percentage}%\n`;
+  report += `Plagiarism Level: ${level}\n\n`;
+
+  report += "Matched Sentences:\n";
+
+  if (exactMatches.length === 0) {
+    report += "No exact matches found.\n";
+  } else {
+    exactMatches.forEach(sentence => {
+      report += `- ${sentence}\n`;
+    });
+  }
+
+  if (paraphraseHints.length > 0) {
+    report += "\nPossible Paraphrased Sentences:\n";
+
+    paraphraseHints.forEach(item => {
+      report += `- ${item.submitted}\n`;
+    });
+  }
+
+  document.getElementById("reportBox").textContent = report;
+}
+
+    function downloadReport() {
+      const report = document.getElementById("reportBox").textContent;
+
+      if (!report || report === "Report will appear here after analysis.") {
+        alert("Please run analysis first.");
+        return;
+      }
+
+      const blob = new Blob([report], { type: "text/plain" });
+      const link = document.createElement("a");
+
+      link.href = URL.createObjectURL(blob);
+      link.download = "plagiarism_report.txt";
+      link.click();
+    }
+
+    function loadDemo() {
+      document.getElementById("originalText").value =
+        "Data structures are important in computer science. They help organize and store data efficiently. Algorithms use these structures to solve problems faster. String matching algorithms are used to find patterns inside larger text. KMP improves searching by avoiding repeated comparisons. Rabin-Karp uses hashing to compare patterns efficiently.";
+
+      document.getElementById("submittedText").value =
+        "Data structures are important in computer science. They help arrange and store information in an efficient way. String matching algorithms are used to find patterns inside larger text. Rabin-Karp uses hashing to compare patterns efficiently. This project helps detect copied and modified content.";
+    }
+
+    function resetAll() {
+      document.getElementById("originalText").value = "";
+      document.getElementById("submittedText").value = "";
+      document.getElementById("scoreText").textContent = "0%";
+      document.getElementById("levelText").textContent = "Not analyzed";
+      document.getElementById("totalSentences").textContent = "0";
+      document.getElementById("exactMatches").textContent = "0";
+      document.getElementById("paraphraseMatches").textContent = "0";
+      document.getElementById("highlightedText").textContent =
+        "Run analysis to see copied and paraphrased content highlighted here.";
+      document.getElementById("matchList").innerHTML = "";
+      document.getElementById("reportBox").textContent =
+        "Report will appear here after analysis.";
+      document.getElementById("scoreCircle").style.background =
+        "conic-gradient(#2b7a8b 0deg, #e2e8ef 0deg)";
+    }
+
+    function escapeRegExp(text) {
+      return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+  </script>
+</body>
+</html>

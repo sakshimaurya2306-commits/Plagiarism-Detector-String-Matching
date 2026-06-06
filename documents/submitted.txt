@@ -1,0 +1,1 @@
+Data structures are important in computer science. They help organize data efficiently. Algorithms solve problems faster.
